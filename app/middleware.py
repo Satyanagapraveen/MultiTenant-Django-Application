@@ -1,5 +1,6 @@
 import threading
 from django.http import JsonResponse
+from django.db import connection
 from .models import Tenant
 
 _thread_locals = threading.local()
@@ -24,8 +25,20 @@ class TenantMiddleware:
         except Tenant.DoesNotExist:
             return JsonResponse({'error': 'Tenant not found'}, status=404)
             
+        # --- NEW SCHEMA ISOLATION LOGIC ---
+        is_schema_mode = request.path.startswith('/api/schema/')
+        
+        if is_schema_mode:
+            with connection.cursor() as cursor:
+                cursor.execute(f'SET search_path TO "{tenant.db_schema}"')
+                
         response = self.get_response(request)
         
+        # --- CRITICAL SECURITY CLEANUP ---
+        if is_schema_mode:
+            with connection.cursor() as cursor:
+                cursor.execute('SET search_path TO "public"')
+                
         if hasattr(_thread_locals, 'tenant'):
             del _thread_locals.tenant
             
