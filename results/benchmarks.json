@@ -1,0 +1,16 @@
+{
+  "row_level": {
+    "query_time_ms": {
+      "without_index": 64.56,
+      "with_index": 44.54
+    },
+    "index_size_kb": 1552.0
+  },
+  "schema_isolation": {
+    "query_time_ms": 38.98,
+    "index_size_kb": 128.0
+  },
+  "connection_overhead_ms": {
+    "set_search_path": 0.3256
+  }
+}
